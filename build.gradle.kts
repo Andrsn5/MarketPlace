@@ -1,8 +1,10 @@
 plugins {
-    kotlin("jvm") version "2.3.0"
+    kotlin("jvm") version "1.9.23"
+    application
+    id("io.github.goooler.shadow") version "8.1.8"
 }
 
-group = "dev.andr"
+group = "ru.mvideo.stock"
 version = "1.0-SNAPSHOT"
 
 repositories {
@@ -10,13 +12,21 @@ repositories {
 }
 
 dependencies {
-    testImplementation(kotlin("test"))
-}
+    implementation("ch.qos.logback:logback-classic:1.5.3")
+    implementation("io.github.microutils:kotlin-logging-jvm:3.0.5")
 
-kotlin {
-    jvmToolchain(21)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    testImplementation(kotlin("test"))
 }
 
 tasks.test {
     useJUnitPlatform()
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+application {
+    mainClass.set("ru.mvideo.stock.MainKt")
 }
