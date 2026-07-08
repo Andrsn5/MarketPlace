@@ -1,30 +1,40 @@
 package ru.mvideo.stock
 
-import mu.KotlinLogging
+import org.slf4j.LoggerFactory
 import ru.mvideo.stock.infrastructure.CsvRepository
+import ru.mvideo.stock.service.StockService
 import java.io.File
-
-private val logger = KotlinLogging.logger {}
+import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
-    logger.info { "Запуск системы расчета остатков ..." }
-    
-    if (args.size < 2) {
-        logger.error { "Ошибка: необходимо передать пути к входному и выходному файлам." }
-        logger.error { "Использование: java -jar app.jar <input.csv> <output.csv>" }
-        System.exit(1)
+    val logger = LoggerFactory.getLogger("Main")
+
+    if (args.size != 2) {
+        logger.error("Ошибка аргументов. Использование: java -jar stock-calculator.jar <input.csv> <output.csv>")
+        exitProcess(1)
     }
 
-    val inputFilePath = args[0]
-    val outputFilePath = args[1]
+    val inputFile = File(args[0])
+    val outputFile = File(args[1])
 
-    logger.info { "Входной файл: $inputFilePath" }
-    logger.info { "Выходной файл: $outputFilePath" }
+    if (!inputFile.exists()) {
+        logger.error("Входной файл не найден: ${inputFile.absolutePath}")
+        exitProcess(1)
+    }
 
-    val csvRepository = CsvRepository()
-    val inputFile = File(inputFilePath)
-    val operations = csvRepository.readOperations(inputFile)
-    
-    logger.info { "Прочитано ${operations.size} операций" }
+    logger.info("Запуск программы. Входной файл: ${inputFile.name}, Выходной файл: ${outputFile.name}")
 
+    try {
+        val repository = CsvRepository()
+        val service = StockService()
+
+        val operations = repository.readOperations(inputFile)
+        val resultRows = service.calculate(operations)
+        repository.writeStock(outputFile, resultRows)
+        
+        logger.info("Обработка успешно завершена.")
+    } catch (e: Exception) {
+        logger.error("Произошла непредвиденная ошибка при обработке: ${e.message}", e)
+        exitProcess(1)
+    }
 }
