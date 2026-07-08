@@ -1,6 +1,8 @@
 package ru.mvideo.stock
 
 import mu.KotlinLogging
+import ru.mvideo.stock.infrastructure.CsvRepository
+import java.io.File
 
 private val logger = KotlinLogging.logger {}
 
@@ -18,5 +20,11 @@ fun main(args: Array<String>) {
 
     logger.info { "Входной файл: $inputFilePath" }
     logger.info { "Выходной файл: $outputFilePath" }
+
+    val csvRepository = CsvRepository()
+    val inputFile = File(inputFilePath)
+    val operations = csvRepository.readOperations(inputFile)
+    
+    logger.info { "Прочитано ${operations.size} операций" }
 
 }

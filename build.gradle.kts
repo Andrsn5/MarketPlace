@@ -16,6 +16,7 @@ dependencies {
     implementation("io.github.microutils:kotlin-logging-jvm:3.0.5")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3")
     testImplementation(kotlin("test"))
 }
 
@@ -29,4 +30,9 @@ kotlin {
 
 application {
     mainClass.set("ru.mvideo.stock.MainKt")
+    applicationDefaultJvmArgs = listOf()
+}
+
+tasks.withType<JavaExec> {
+    args = listOf("data/input.csv", "data/output.csv")
 }
